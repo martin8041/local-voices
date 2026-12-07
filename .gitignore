@@ -1,0 +1,15 @@
+# created by setup / at runtime
+runtime/
+weights/
+bin/
+data/
+dist/
+__pycache__/
+*.pyc
+# your own voices and sounds stay local
+voices/*
+!voices/_inbox/
+voices/_inbox/*
+!voices/_inbox/.gitkeep
+sounds/*
+!sounds/.gitkeep

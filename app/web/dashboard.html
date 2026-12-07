@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Voices</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;--text:#e8eaf0;--dim:#9aa1b1;--accent:#8b7cff;--good:#3ecf8e;--bad:#ff6b6b;--warn:#f5a524}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:16px 16px 60px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:20px;margin:0 8px 0 0}
+.pill{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:3px 10px;font-size:13px;color:var(--dim)}
+.pill b{color:var(--text);font-weight:600}
+.ok{color:var(--good)!important}.bad{color:var(--bad)!important}.warn{color:var(--warn)!important}
+.alerts>div{border:1px solid var(--warn);background:#2a2110;border-radius:10px;padding:9px 12px;margin-bottom:10px}
+.alerts>div.bad{border-color:var(--bad);background:#2a1414}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px}
+@media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+.card h2{font-size:13px;margin:0 0 10px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.hint{color:var(--dim);font-size:13px;margin:4px 0 10px}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:7px 9px;font:inherit;max-width:100%}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);vertical-align:middle;padding:0}
+input[type=range]{padding:0;accent-color:var(--accent);width:100%}
+textarea{width:100%;resize:vertical}
+button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:7px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger:hover{border-color:var(--bad);color:var(--bad)}
+button.small{padding:3px 8px;font-size:12px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 10px;align-items:center;margin-bottom:8px}
+@media (max-width:560px){.field{grid-template-columns:1fr}}
+.field>label{color:var(--dim)}
+.copy{display:flex;gap:6px;min-width:0}.copy input{flex:1;min-width:0}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--dim);font-weight:500;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.open>td{background:var(--panel2)}
+.play{width:30px;height:30px;border-radius:50%;padding:0;background:var(--accent);border:0;color:#fff}
+.play:disabled{background:var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 18px}
+.slider{display:grid;grid-template-columns:1fr 46px;gap:0 8px;align-items:center}
+.slider span{grid-column:1/-1;color:var(--dim);font-size:12px}
+.slider .desc{grid-column:1/-1;color:var(--dim);font-size:11px;line-height:1.35;opacity:.85;margin-top:1px}
+.slider output{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.sec{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.sec>h3{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px;font-weight:600;display:flex;gap:8px;align-items:center}
+.sec>h3 .grow{flex:1}
+.q{border-top:1px solid var(--line);padding:7px 0;font-size:13px}.q:first-child{border-top:0}
+.msg{color:var(--dim);word-break:break-word}
+.log{font-size:12px;color:var(--dim);max-height:160px;overflow:auto}
+.code{font-size:26px;font-weight:700;letter-spacing:.12em;font-family:ui-monospace,Consolas,monospace}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button.on{border-color:var(--accent);color:#fff}
+.drop{border:1px dashed var(--line);border-radius:10px;padding:12px}
+.drop.over{border-color:var(--accent)}
+.step{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.step .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:12px}
+.step.done .n{background:var(--good);border-color:var(--good);color:#000}
+.step.done .body>:not(.t){display:none}
+.step .t{font-weight:600}
+.howto{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 8px;font-size:13px;color:var(--dim)}
+.howto ol{margin:4px 0;padding-left:18px}
+.howto b{color:var(--text)}
+canvas.wave{width:100%;height:84px;background:var(--bg);border:1px solid var(--line);border-radius:8px;cursor:crosshair;display:block}
+.take{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:12px;color:var(--dim)}
+.unsaved{color:var(--warn);font-size:12px}
+.blur{filter:blur(4px);transition:filter .15s;cursor:help}
+.blur:hover{filter:none}
+.bl{border-top:1px solid var(--line);padding:6px 0;font-size:13px}
+.bl label{display:flex;gap:8px;align-items:flex-start}
+.bl .w{color:var(--dim);font-size:12px;margin:2px 0 0 24px;word-break:break-word}
+details.adv>summary{cursor:pointer;color:var(--dim);font-size:13px;margin:4px 0}
+details.adv[open]>summary{margin-bottom:12px}
+[hidden]{display:none!important}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);padding:9px 14px;border-radius:8px;opacity:0;transition:opacity .2s;max-width:90vw;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Local Voices</h1>
+  <span class="pill">Model <b id="s-engine">…</b></span>
+  <span class="pill">OBS overlay <b id="s-overlay">…</b></span>
+  <span class="pill" id="p-gpu" title="">GPU <b id="s-gpu">idle</b></span>
+  <span class="pill" id="p-page" hidden><a id="s-page" target="_blank" style="color:var(--accent)">voices page ↗</a></span>
+</header>
+<div class="alerts" id="alerts"></div>
+
+<div class="cols">
+<div>
+  <div class="card localonly" id="setup">
+    <h2>Getting started</h2>
+    <div class="step" id="st-obs"><div class="n">1</div><div class="body" style="flex:1;min-width:0">
+      <div class="t">Point OBS at Local Voices</div>
+      <p class="hint">Open your TTS.Monster browser source in OBS, paste its URL here, and put the converted URL back in the same source. Everything TTS.Monster does keeps working.</p>
+      <div class="copy"><input id="ttsm-url" placeholder="https://tts.monster/overlay/…"><button id="conv">Convert</button></div>
+      <div class="copy" style="margin-top:6px" id="conv-out" hidden><input id="conv-url" readonly class="mono"><button data-copy="conv-url">Copy</button></div>
+      <p class="hint" style="margin-bottom:0">This step ticks itself once OBS has loaded the new URL.</p>
+    </div></div>
+    <div class="step" id="st-voices"><div class="n">2</div><div class="body" style="flex:1">
+      <div class="t">Turn on at least one voice</div>
+      <p class="hint">Tick <b>On</b> next to a voice below. Viewers can then use it in Bits, resub messages and tips.</p>
+    </div></div>
+    <div class="step" id="st-clips"><div class="n">3</div><div class="body" style="flex:1">
+      <div class="t">Optional: auto-clip every TTS</div>
+      <p class="hint">Set it up in <b>Auto-clips</b> on the right, or <button class="small" id="skip-clips">skip this</button>.</p>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h2>Voices</h2>
+    <div class="drop" id="drop">
+      <div class="tabs"><button class="on" data-tab="file">From a file</button><button data-tab="link">From a YouTube / Twitch link</button><button data-tab="ttsm" class="localonly">Copy from TTS.Monster</button></div>
+      <div id="src-ttsm" hidden>
+        <p class="hint" style="margin-top:0">Pick TTS.Monster voices. Each one says a few sample lines on TTS.Monster (about <b id="ct-chars">330</b> characters of your TTS.Monster credit per voice), then gets cloned here as a local copy. Copies start switched <b>off</b>: compare them with the original in their editor, tune, then tick On. TTS.Monster may use a different engine for some voices, so some copies come out closer than others.</p>
+        <div class="row"><input id="ct-search" placeholder="Find a TTS.Monster voice…" style="flex:1;min-width:160px">
+          <label class="hint" style="margin:0"><input type="checkbox" id="ct-new"> only ones not copied yet</label></div>
+        <div id="ct-list" style="max-height:220px;overflow:auto;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px"></div>
+        <div class="row"><button class="primary" id="ct-go">Copy selected</button><span class="hint" id="ct-state" style="margin:0"></span></div>
+      </div>
+      <div id="src-common">
+      <div class="row">
+        <span id="src-file"><input type="file" id="f-file" accept="audio/*,video/*" style="width:230px"></span>
+        <span id="src-link" hidden><input id="f-url" placeholder="https://www.youtube.com/watch?v=…" style="width:290px"></span>
+        <input id="f-name" placeholder="Name (e.g. Big Bird)" style="width:150px">
+        <input id="f-tag" placeholder="tag (auto)" style="width:110px" class="mono">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="hint" style="margin:0">start at <input id="f-start" placeholder="0:00" style="width:76px"></label>
+        <label class="hint" style="margin:0">length <input id="f-length" placeholder="30" style="width:56px"> s</label>
+        <button class="primary" id="f-add">Add voice</button>
+        <span class="hint" id="f-status" style="margin:0"></span>
+      </div>
+      <p class="hint" style="margin-bottom:0">Use 10-60 s of one person talking, with no music or other voices. The first ~6-10 s set the delivery. You can fine-tune the exact part later in the voice's editor.</p>
+      </div>
+    </div>
+    <div class="row" style="margin:12px 0 4px">
+      <input id="v-search" type="search" placeholder="Search name, tag, group…" style="flex:1;min-width:160px">
+      <select id="v-show"><option value="all">All voices</option><option value="on">On</option><option value="off">Off</option>
+        <option value="copies">Copied from TTS.Monster</option><option value="overrides">Same tag as a TTS.Monster voice</option>
+        <option value="nopreview">Preview still being made</option><option value="unsaved">Unsaved changes</option></select>
+      <select id="v-group"><option value="">All groups</option></select>
+      <select id="v-sort"><option value="name">Sort: name</option><option value="tag">Sort: tag</option><option value="new">Sort: newest</option>
+        <option value="edited">Sort: recently edited</option><option value="on">Sort: on first</option></select>
+    </div>
+    <div class="row" style="margin-bottom:4px"><span class="hint" id="v-count" style="margin:0"></span><span style="flex:1"></span>
+      <button class="small" id="v-allon">Turn shown on</button><button class="small" id="v-alloff">Turn shown off</button></div>
+    <table>
+      <thead><tr><th style="width:40px"></th><th>Name</th><th>Tag</th><th title="Viewers can use it in donations">On</th><th></th></tr></thead>
+      <tbody id="voices"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Sound effects</h2>
+    <p class="hint">Your own sounds, used like TTS.Monster's: <span class="mono">(airhorn)</span> anywhere in a message, with any voice, local or TTS.Monster. A sound with the same name as one of TTS.Monster's replaces it. They count toward the 10-sounds-per-message limit.</p>
+    <div class="drop" id="sdrop">
+      <div class="tabs"><button class="on" data-stab="file">From a file</button><button data-stab="link">From a link</button></div>
+      <div class="row">
+        <span id="ssrc-file"><input type="file" id="s-file" accept="audio/*,video/*" style="width:230px"></span>
+        <span id="ssrc-link" hidden><input id="s-url" placeholder="YouTube / Twitch / TikTok link" style="width:260px"></span>
+        <input id="s-name" placeholder="name, e.g. airhorn" style="width:150px" class="mono">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="hint" style="margin:0">start at <input id="s-start" placeholder="0:00" style="width:70px"></label>
+        <label class="hint" style="margin:0">length <input id="s-length" placeholder="all" style="width:56px"> s</label>
+        <button class="primary" id="s-add">Add sound</button><span class="hint" id="s-status" style="margin:0"></span>
+      </div>
+      <p class="hint" style="margin-bottom:0">Up to 30 s each. Silence at the start and end is trimmed, and the loudness is matched to the voices; use the volume slider to adjust.</p>
+    </div>
+    <div class="row" style="margin:10px 0 4px"><input id="s-search" type="search" placeholder="Find a sound…" style="flex:1;min-width:140px"><span class="hint" id="s-count" style="margin:0"></span></div>
+    <div id="s-list"></div>
+  </div>
+
+  <div class="card">
+    <h2>Live</h2>
+    <div id="live"><div class="hint">Nothing yet.</div></div>
+  </div>
+
+  <div class="card">
+    <h2>History</h2>
+    <div class="row">
+      <input id="h-search" type="search" placeholder="Search name, message, voice…" style="flex:1;min-width:160px">
+      <select id="h-state"><option value="">Everything</option><option value="done">Played</option><option value="skipped">Skipped</option>
+        <option value="blocked">Blocked</option><option value="failed">Failed</option></select>
+    </div>
+    <div class="row localonly" style="margin-top:8px">
+      <label class="hint" style="margin:0">Delete after <select id="h-days"><option value="1">1 day</option><option value="3">3 days</option>
+        <option value="7">1 week</option><option value="14">2 weeks</option><option value="30">30 days</option><option value="90">90 days</option>
+        <option value="0">never</option></select></label>
+      <label class="hint" style="margin:0"><input type="checkbox" id="h-audio"> keep the audio</label>
+      <span style="flex:1"></span><span class="hint" id="h-size" style="margin:0"></span>
+      <button class="small danger" id="h-clear">Delete all</button>
+    </div>
+    <div id="h-list" style="margin-top:8px"></div>
+    <div class="row"><button class="small" id="h-more" hidden>Show more</button></div>
+  </div>
+</div>
+
+<div>
+  <div class="card" id="clips-card">
+    <h2>Auto-clips</h2>
+    <p class="hint">Each TTS becomes a Twitch clip from 1 s before it played to just after it finished, posted to your Discord clips channel.</p>
+    <div class="localonly">
+      <div id="tw-setup">
+        <div class="field"><label>Twitch Client ID</label><div class="copy"><input id="tw-client" class="mono" placeholder="paste it here"><button id="tw-client-save">Save</button></div></div>
+        <div class="howto" id="tw-howto"><b>Where to get it (one time, 2 minutes):</b>
+          <ol>
+            <li>Open <b>dev.twitch.tv/console/apps</b> and click <b>Register Your Application</b>. The account needs two-factor login turned on.</li>
+            <li>Name: anything. OAuth Redirect URL: <span class="mono">http://localhost</span>. Category: <b>Broadcaster Suite</b>. Client Type: <b>Public</b>.</li>
+            <li>Click <b>Create</b>, then <b>Manage</b>, and copy the <b>Client ID</b> into the box above. There's no secret to copy.</li>
+          </ol></div>
+        <div class="field"><label>Twitch account</label><div class="row" id="tw-status"></div></div>
+      </div>
+      <div class="field"><label>Clips channel</label><div class="copy"><input id="c-webhook" class="mono" placeholder="Discord webhook URL"><button id="c-webhook-test">Save + test</button></div></div>
+      <div class="howto" id="hook-howto"><b>Discord webhook:</b> in the clips channel, open Edit Channel → Integrations → Webhooks → New Webhook → Copy Webhook URL.</div>
+    </div>
+    <div class="field"><label>Auto-clip</label><div class="row"><input type="checkbox" id="c-enabled"><span class="hint" style="margin:0">on</span>
+      <label class="hint" style="margin:0 0 0 10px"><input type="checkbox" id="c-only-local"> only local voices</label></div></div>
+    <div class="field"><label>Timing</label><div class="row">
+      before <input id="c-lead" type="number" step="0.1" style="width:60px"> s
+      after <input id="c-tail" type="number" step="0.1" style="width:60px"> s</div></div>
+    <div class="field"><label title="Twitch clips 'the last N seconds'; stream lag can shift that">Fine-tune</label><div class="row">
+      <input id="c-sync" type="number" step="0.1" style="width:60px"> s
+      <span class="hint" style="margin:0">clips start too early → raise it; too late → lower it</span></div></div>
+    <div class="row" style="margin-top:6px"><button class="primary" id="c-save">Save</button><button id="c-test">Test clip</button></div>
+    <div class="log" id="c-log" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card localonly">
+    <h2>Word filter</h2>
+    <p class="hint">Local voices are checked for slurs, including the tricks people use (spacing, symbols, respellings that sound the same). Every line is also listened back to before it airs. A hit drops the whole TTS, the same way TTS.Monster's banned words do.</p>
+    <div class="row"><label><input type="checkbox" id="m-enabled"> filter on</label><label><input type="checkbox" id="m-listen"> listen back to each line</label></div>
+    <div class="field" style="margin-top:8px"><label>Also block</label><textarea id="m-block" rows="2" placeholder="extra words, comma or one per line"></textarea></div>
+    <div class="field"><label>Allow</label><textarea id="m-allow" rows="1" placeholder="words it shouldn't block"></textarea></div>
+    <details style="margin:4px 0 10px"><summary class="hint" style="cursor:pointer" id="m-summary">Built-in list</summary>
+      <p class="hint">Untick anything you don't want blocked, then Save. Hover over the blurred words to read them.</p>
+      <div id="m-builtin"></div></details>
+    <div class="row"><button id="m-save">Save</button><input id="m-test" placeholder="try a message…" style="flex:1"><button id="m-try">Check</button></div>
+    <p class="hint" id="m-out" style="margin-bottom:0"></p>
+  </div>
+
+  <div class="card">
+    <h2>Pronunciations</h2>
+    <p class="hint">If a voice says a word wrong, spell it how it should sound. This applies to every local voice, e.g. <span class="mono">creo → kree oh</span>.</p>
+    <div class="row"><input id="pr-search" placeholder="Find…" style="flex:1;min-width:120px">
+      <select id="pr-voice" title="voice used for ▶"></select></div>
+    <div id="pr-list" style="max-height:300px;overflow:auto;margin:8px 0"></div>
+    <div class="row"><input id="pr-word" placeholder="word" style="width:110px"><span class="hint" style="margin:0">→</span>
+      <input id="pr-say" placeholder="say it like" style="flex:1;min-width:100px"><button id="pr-try" title="hear it">▶</button><button class="primary" id="pr-add">Add</button></div>
+    <p class="hint" id="pr-state" style="margin:6px 0 0"></p>
+  </div>
+
+  <details class="adv card localonly">
+    <summary>Advanced</summary>
+    <div class="sec" style="border:0;margin:0;padding:0">
+      <h3>Voices page</h3>
+      <p class="hint">A public page on Cloudflare Pages where viewers hear every voice. It updates itself about a minute after voices change.</p>
+      <div class="copy"><input id="pg-url" readonly placeholder="not published yet" class="mono"><button data-copy="pg-url">Copy</button></div>
+      <label class="hint" style="display:block;margin:8px 0"><input type="checkbox" id="pg-enabled"> Publish the voices page from this PC
+        <span style="display:block;margin-left:22px">Only one PC should do this. Untick it on a test/helper PC so the streamer's copy owns the page. The page stays up either way.</span></label>
+      <div class="field" style="margin-top:8px"><label>Page title</label><input id="pg-title"></div>
+      <div class="field"><label>Rules note</label><textarea id="pg-rules" rows="2" placeholder="optional, e.g. 'No spam, mods can skip anything.'"></textarea></div>
+      <div class="field"><label>Account ID</label><input id="pg-account" class="mono"></div>
+      <div class="field"><label>Site name</label><input id="pg-project" class="mono" placeholder="tts-voices"></div>
+      <div class="field"><label>API token</label><input id="pg-token" type="password" class="mono"></div>
+      <div class="row"><button id="pg-save">Save</button><button id="pg-publish">Publish now</button><span class="hint" id="pg-state" style="margin:0"></span></div>
+    </div>
+    <div class="sec">
+      <h3>Making sure every TTS plays</h3>
+      <div class="hint">TTS.Monster's overlay gives each TTS about 60 seconds to start playing. Local Voices works within that:
+        <ol style="margin:6px 0;padding-left:18px">
+          <li>Local parts start generating the moment a donation arrives, not when it reaches the front of the queue, so they're usually ready early.</li>
+          <li>If a part fails (graphics card out of memory, a crash), its <b>stand-in</b> starts straight away: TTS.Monster reads just that part, in the stand-in voice set in that voice's editor (or TTS.Monster's default voice).</li>
+          <li>If a part still isn't ready after 36 seconds, its stand-in starts too. Whichever finishes first plays, and the local voice wins if it's in time.</li>
+          <li>If the card is already far behind when a TTS arrives, stand-ins start right away as insurance.</li>
+          <li>If the voice model isn't running at all, the whole TTS goes to TTS.Monster with each local part in its stand-in voice.</li>
+          <li>If the graphics card stops responding, Local Voices restarts itself in a few seconds.</li>
+        </ol>
+        Stand-ins use TTS.Monster characters, the same as any other TTS. The Live list shows when one was used.</div>
+      <div class="row"><select id="b-fallback"><option value="default_voice">Use stand-ins (recommended)</option><option value="skip">Never use TTS.Monster for local parts; drop parts that can't make it</option></select></div>
+      <div class="field" style="margin-top:8px"><label>Longest part</label><div class="row"><input id="b-max" type="number" min="5" max="40" step="1" style="width:64px"> s <span class="hint" style="margin:0">runaway lines stop here (40 = the model's own limit)</span></div></div>
+      <button id="b-save">Save</button>
+    </div>
+    <div class="sec">
+      <h3>Mod link</h3>
+      <p class="hint">Mods get a link to this dashboard in their Discord channel automatically, and a fresh one every restart. Making a new one cuts off the old link.</p>
+      <div class="copy"><input id="rm-link" readonly class="mono" placeholder="connecting…"><button data-copy="rm-link">Copy</button></div>
+      <button id="rm-reset" class="danger" style="margin-top:8px">New link</button>
+      <label class="hint" style="display:block;margin:8px 0 0"><input type="checkbox" id="rm-enabled"> Post the mod link from this PC
+        <span style="display:block;margin-left:22px">Untick on a test/helper PC so only the streamer's link shows up in the mod channel. Takes effect after a restart.</span></label>
+    </div>
+    <div class="sec"><h3>About</h3><p class="hint" id="about"></p></div>
+  </details>
+</div>
+</div>
+</div>
+<div id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t, bad) { const el = $('toast'); el.textContent = t; el.style.borderColor = bad ? 'var(--bad)' : 'var(--accent)'; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 3800); }
+async function api(path, body, method) {
+  const opts = { method: method || (body === undefined ? 'GET' : 'POST') };
+  if (body instanceof FormData) opts.body = body;
+  else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers = { 'Content-Type': 'application/json' }; }
+  const r = await fetch('/__local/api/' + path, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+const run = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('lv.' + k)) ?? d; } catch { return d; } },
+                set(k, v) { try { localStorage.setItem('lv.' + k, JSON.stringify(v)); } catch {} } };
+
+let S = null, openTag = null, audio = null, playing = null, formsFilled = false, tab = 'file';
+const drafts = {};            // unsaved editor values per voice: survive previews, tests and refreshes
+const takes = {};             // last test takes per voice
+const lastOut = {};           // "4.2 s of audio in 2.1 s" per voice
+const DEF = { exaggeration: .75, cfg: .4, temperature: .7, repetition_penalty: 2, top_p: .8 };
+const FXDEF = { gain_db: 0, pitch: 0, tempo: 1, bass_db: 0, treble_db: 0, reverb: 0, echo: 0, radio: false, dehiss: false };
+const SL = [
+  ['exaggeration', 'Energy', 0, 2, .05,
+   'How intense the delivery is. Higher = more dramatic, bigger pitch swings and usually faster; very high gets shouty and unstable. 0.5 is calm, ~0.75 matches TTS.Monster.'],
+  ['cfg', 'Pace', .05, 1, .05,
+   'How tightly it sticks to the text and the reference voice\'s rhythm. Lower = slower, looser, more natural drift (good with high Energy); higher = tighter, quicker, more literal.'],
+  ['temperature', 'Variety', .05, 2, .05,
+   'How much each take differs. Lower = steadier and more alike every time, a bit flat; higher = livelier, more surprising readings, and more glitches.'],
+  ['repetition_penalty', 'Glitch guard', 1, 3, .05,
+   'Stops the voice repeating the same sound. Lower = more runaway glitches (long stretched "EEEEE"s, stutters); higher = cuts them off sooner but can sound clipped.'],
+  ['top_p', 'Top-p', .05, 1, .05,
+   'Only lets it pick from its most likely next sounds. Lower = safer and more predictable; 1.0 = anything goes, wilder. Most voices leave this at 0.8.']];
+const FX = [['gain_db', 'Volume (dB)', -12, 12, .5], ['pitch', 'Pitch (semitones)', -12, 12, .5], ['tempo', 'Speed', .5, 2, .05],
+            ['bass_db', 'Bass (dB)', -12, 12, .5], ['treble_db', 'Treble (dB)', -12, 12, .5], ['reverb', 'Reverb', 0, 1, .05], ['echo', 'Echo', 0, 1, .05]];
+
+function play(url, key) {
+  if (audio) audio.pause();
+  if (playing === key) { playing = null; audio = null; paintPlay(); return; }
+  audio = new Audio(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now()); playing = key;
+  audio.onended = () => { playing = null; paintPlay(); };
+  audio.play().catch(() => { playing = null; paintPlay(); }); paintPlay();
+}
+function paintPlay() {
+  document.querySelectorAll('[data-play]').forEach(b => b.textContent = playing === b.dataset.play ? '■' : '▶');
+  document.querySelectorAll('[data-splay]').forEach(b => b.textContent = playing === 'sfx:' + b.dataset.splay ? '■' : '▶');
+}
+
+function draftOf(v) {
+  if (!drafts[v.tag]) drafts[v.tag] = { s: Object.fromEntries(Object.keys(DEF).map(k => [k, v[k]])), fx: { ...v.fx },
+    name: v.name, public: v.public, preview_text: v.preview_text, group: v.group || '', standin: v.standin || '', dirty: false };
+  return drafts[v.tag];
+}
+const slider = (k, label, lo, hi, st, val, group, desc) =>
+  `<div class="slider"><span>${label}</span><input type="range" min="${lo}" max="${hi}" step="${st}" value="${val}" data-k="${k}" data-g="${group}"><output>${(+val).toFixed(2)}</output>${desc ? `<small class="desc">${esc(desc)}</small>` : ''}</div>`;
+
+function editorHtml(v) {
+  const d = draftOf(v), t = takes[v.tag] || [];
+  const others = S.voices.filter(o => o.tag !== v.tag);
+  return `<tr class="open"><td colspan="5">
+    <div class="row"><textarea id="e-text" rows="2" maxlength="256" placeholder="Type a test line. Sound effects like (fart) work.">${esc(store.get('testline', 'Okay chat, this one is going straight to the clips channel.'))}</textarea></div>
+    <div class="row" style="margin-top:6px"><button class="primary" data-say="${esc(v.tag)}">Say it</button>
+      <label class="hint" style="margin:0">seed <input id="e-seed" type="number" style="width:86px" placeholder="random" value="${esc(d.seed || '')}"></label>
+      <span class="hint" id="e-out" style="margin:0">${esc(lastOut[v.tag] || '')}</span><span style="flex:1"></span>
+      <span class="unsaved" id="e-dirty" ${d.dirty ? '' : 'hidden'}>● unsaved changes</span>
+      <button class="primary" data-save="${esc(v.tag)}">Save</button></div>
+    ${t.length ? `<div style="margin-top:6px">${t.map((x, i) => `<div class="take"><button class="small" data-take="${i}">▶</button>
+      <span>${esc(x.label)}</span><button class="small" data-usetake="${i}" title="load these settings">use settings</button></div>`).join('')}</div>` : ''}
+    <div class="sec"><h3>Voice <span class="grow"></span><button class="small" data-reset="s">defaults</button></h3>
+      <div class="grid2">${SL.map(([k, l, lo, hi, st, desc]) => slider(k, l, lo, hi, st, d.s[k], 's', desc)).join('')}</div></div>
+    <div class="sec"><h3>Effects <span class="grow"></span><button class="small" data-reset="fx">none</button></h3>
+      <div class="grid2">${FX.map(([k, l, lo, hi, st]) => slider(k, l, lo, hi, st, d.fx[k], 'fx')).join('')}
+        <div><label><input type="checkbox" data-fxb="radio" ${d.fx.radio ? 'checked' : ''}> Radio / phone</label><br>
+             <label><input type="checkbox" data-fxb="dehiss" ${d.fx.dehiss ? 'checked' : ''}> Remove hiss</label></div></div>
+      ${others.length ? `<div class="row" style="margin-top:8px"><span class="hint" style="margin:0">copy settings from</span>
+        <select id="e-copyfrom">${others.map(o => `<option value="${esc(o.tag)}">${esc(o.name)}</option>`).join('')}</select><button class="small" id="e-copy">copy</button></div>` : ''}</div>
+    <div class="sec"><h3>Clip <span class="grow"></span><span class="hint" id="w-info" style="margin:0"></span></h3>
+      <canvas class="wave" id="wave" width="900" height="84"></canvas>
+      <div class="row" style="margin-top:6px"><span class="hint" style="margin:0">Drag across the waveform to pick the part the voice learns from (the first 6-10 s matter most).</span></div>
+      <div class="row" style="margin-top:6px"><button class="small" id="w-play">▶ selection</button><button class="small primary" id="w-use">Use this part</button>
+        <span style="flex:1"></span><label class="hint" style="margin:0">replace clip <input type="file" id="e-ref" accept="audio/*,video/*" style="width:200px"></label></div></div>
+    ${v.samples && v.samples.length ? `<div class="sec"><h3>Compare with TTS.Monster's ${esc(v.source_ttsm)}</h3>
+      ${v.samples.map(x => `<div class="take"><button class="small" data-orig="${x.i}">▶ original</button><button class="small" data-mine="${x.i}">▶ this voice</button>
+        <span>"${esc(x.text)}"</span></div>`).join('')}
+      <p class="hint" style="margin:4px 0 0">"this voice" uses the sliders as they are now, so you can tune and compare.</p></div>` : ''}
+    <div class="sec"><h3>Details</h3>
+      <div class="row"><label>Name <input id="e-name" value="${esc(d.name)}" style="width:170px"></label>
+        <label>Group <input id="e-group" value="${esc(d.group)}" list="groups" placeholder="optional" style="width:150px"></label>
+        <datalist id="groups">${[...new Set(S.voices.map(o => o.group).filter(Boolean))].map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+        <label><input type="checkbox" id="e-public" ${d.public ? 'checked' : ''}> show on the voices page</label></div>
+      <div class="row" style="margin-top:6px"><label>Stand-in voice <select id="e-standin"><option value="">TTS.Monster's default voice</option>
+        ${(S.ttsm_voices || []).map(t => `<option value="${esc(t)}" ${d.standin === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <span class="hint" style="margin:0">reads this voice's lines on TTS.Monster if the graphics card can't make them in time</span></div>
+      <div class="row" style="margin-top:6px"><label style="flex:1">Preview line <input id="e-ptext" value="${esc(d.preview_text)}" placeholder="default: an intro that says the tag" style="width:100%"></label></div>
+      <div class="row" style="margin-top:8px"><button data-preview="${esc(v.tag)}">Remake preview</button>
+        <button data-dup="${esc(v.tag)}">Duplicate</button><span style="flex:1"></span><button data-delete="${esc(v.tag)}" class="danger">Delete</button></div>
+      ${v.note ? `<p class="hint">${esc(v.note)}</p>` : ''}</div>
+  </td></tr>`;
+}
+
+function shownVoices() {
+  const q = $('v-search').value.trim().toLowerCase(), show = $('v-show').value, group = $('v-group').value, sort = $('v-sort').value;
+  const list = S.voices.filter(v => (!q || v.tag.includes(q) || v.name.toLowerCase().includes(q) || (v.group || '').toLowerCase().includes(q) || (v.source_ttsm || '').includes(q))
+    && (!group || v.group === group)
+    && (show === 'all' || (show === 'on' && v.enabled) || (show === 'off' && !v.enabled) || (show === 'copies' && v.source_ttsm)
+        || (show === 'overrides' && v.on_ttsm) || (show === 'nopreview' && !v.preview) || (show === 'unsaved' && drafts[v.tag] && drafts[v.tag].dirty)));
+  const by = { name: (a, b) => a.name.localeCompare(b.name), tag: (a, b) => a.tag.localeCompare(b.tag),
+    new: (a, b) => (b.added || '').localeCompare(a.added || '') || a.name.localeCompare(b.name),
+    edited: (a, b) => (b.edited || '').localeCompare(a.edited || '') || a.name.localeCompare(b.name),
+    on: (a, b) => (b.enabled - a.enabled) || a.name.localeCompare(b.name) }[sort];
+  return list.sort(by);
+}
+function renderVoices() {
+  if (!S) return;
+  const groups = [...new Set(S.voices.map(v => v.group).filter(Boolean))].sort();
+  const gsig = groups.join('|');
+  if ($('v-group').dataset.sig !== gsig) { const cur = $('v-group').value; $('v-group').innerHTML = '<option value="">All groups</option>' + groups.map(g => `<option>${esc(g)}</option>`).join(''); $('v-group').value = groups.includes(cur) ? cur : ''; $('v-group').dataset.sig = gsig; }
+  $('v-group').hidden = !groups.length;
+  const list = shownVoices();
+  $('v-count').textContent = `${list.length} shown · ${S.voices.length} voices, ${S.voices.filter(v => v.enabled).length} on`;
+  $('voices').innerHTML = list.map(v => `<tr class="${openTag === v.tag ? 'open' : ''}">
+      <td><button class="play" data-play="${esc(v.tag)}" ${v.preview ? '' : 'disabled title="preview is being made"'}>${playing === v.tag ? '■' : '▶'}</button></td>
+      <td>${esc(v.name)}${v.group ? ` <span class="pill" style="padding:0 7px;font-size:11px">${esc(v.group)}</span>` : ''}${drafts[v.tag] && drafts[v.tag].dirty ? ' <span class="unsaved">●</span>' : ''}${v.on_ttsm ? ' <span class="warn" title="TTS.Monster has a voice with this tag too; yours takes over while this is on">⚠ also on TTS.Monster</span>' : ''}</td>
+      <td class="mono">${esc(v.tag)}:</td>
+      <td><input type="checkbox" data-enable="${esc(v.tag)}" ${v.enabled ? 'checked' : ''}></td>
+      <td style="text-align:right"><button data-open="${esc(v.tag)}">${openTag === v.tag ? 'Close' : 'Edit'}</button></td></tr>`
+      + (openTag === v.tag ? editorHtml(v) : '')).join('') || '<tr><td colspan="5" class="hint">No voices yet. Add one above.</td></tr>';
+  if (openTag) wireEditor(S.voices.find(v => v.tag === openTag));
+}
+
+// ----- editor wiring -----
+let wave = null, sel = null;
+const sels = {};  // waveform selection per voice
+function wireEditor(v) {
+  if (!v) return;
+  const d = draftOf(v);
+  const mark = () => { d.dirty = true; $('e-dirty').hidden = false; };
+  document.querySelectorAll('.slider input').forEach(r => r.oninput = () => {
+    r.nextElementSibling.textContent = (+r.value).toFixed(2); (r.dataset.g === 'fx' ? d.fx : d.s)[r.dataset.k] = +r.value; mark(); });
+  document.querySelectorAll('[data-fxb]').forEach(c => c.onchange = () => { d.fx[c.dataset.fxb] = c.checked; mark(); });
+  $('e-name').oninput = () => { d.name = $('e-name').value; mark(); };
+  $('e-public').onchange = () => { d.public = $('e-public').checked; mark(); };
+  $('e-ptext').oninput = () => { d.preview_text = $('e-ptext').value; mark(); };
+  $('e-group').oninput = () => { d.group = $('e-group').value; mark(); };
+  $('e-standin').onchange = () => { d.standin = $('e-standin').value; mark(); };
+  $('e-text').oninput = () => store.set('testline', $('e-text').value);
+  $('e-seed').oninput = () => { d.seed = $('e-seed').value; };
+  $('e-ref').onchange = run(async () => {  // a new clip uploads right away (a file picker can't survive redraws)
+    const file = $('e-ref').files[0]; if (!file) return;
+    if (!confirm(`Replace ${v.name}'s clip with ${file.name}? Its settings stay.`)) { $('e-ref').value = ''; return; }
+    const f = new FormData(); f.append('file', file); toast('Uploading the new clip…');
+    await api('voices/' + v.tag + '/ref', f); delete sels[v.tag]; toast('New clip in. A new preview is being made.'); refresh(true);
+  });
+  if ($('e-copy')) $('e-copy').onclick = () => { const o = S.voices.find(x => x.tag === $('e-copyfrom').value);
+    Object.keys(DEF).forEach(k => d.s[k] = o[k]); d.fx = { ...o.fx }; mark(); renderVoices(); toast('Copied ' + o.name + "'s settings (not saved yet)"); };
+  loadWave(v);
+}
+async function loadWave(v) {
+  const c = $('wave'); if (!c) return;
+  try { wave = await api('voices/' + v.tag + '/waveform'); } catch { return; }
+  sel = sels[v.tag] || { a: wave.start || 0, b: wave.length ? Math.min(wave.duration, (wave.start || 0) + wave.length) : Math.min(wave.duration, (wave.start || 0) + 60) };
+  sels[v.tag] = sel;
+  drawWave();
+  let dragging = false;
+  const t = e => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * wave.duration; };
+  c.onpointerdown = e => { dragging = true; c.setPointerCapture(e.pointerId); sel = sels[v.tag] = { a: t(e), b: t(e) }; drawWave(); };
+  c.onpointermove = e => { if (dragging) { sel.b = t(e); drawWave(); } };
+  c.onpointerup = () => { dragging = false; if (Math.abs(sel.b - sel.a) < 0.5) sel.b = sel.a + 15; if (sel.b < sel.a) sel = { a: sel.b, b: sel.a }; sel.b = Math.min(sel.b, wave.duration, sel.a + 60); sels[v.tag] = sel; drawWave(); };
+  $('w-play').onclick = () => {
+    if (audio) audio.pause();
+    audio = new Audio(`/__local/voice/${encodeURIComponent(v.tag)}/source.wav`);
+    audio.currentTime = sel.a; const stop = sel.b; audio.ontimeupdate = () => { if (audio.currentTime >= stop) audio.pause(); };
+    audio.play();
+  };
+  $('w-use').onclick = run(async () => {
+    await api('voices/' + v.tag + '/trim', { start: +sel.a.toFixed(2), length: +(sel.b - sel.a).toFixed(2) });
+    delete sels[v.tag]; toast('Clip updated. Test a line to hear the difference (a new preview is being made).'); refresh(true);
+  });
+}
+function drawWave() {
+  const c = $('wave'); if (!c || !wave) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height, n = wave.max.length;
+  g.clearRect(0, 0, W, H);
+  const x = s => s / wave.duration * W;
+  g.fillStyle = 'rgba(139,124,255,.18)'; g.fillRect(x(sel.a), 0, x(sel.b) - x(sel.a), H);
+  for (let i = 0; i < n; i++) {
+    const t = i / n * wave.duration, inSel = t >= sel.a && t <= sel.b;
+    g.fillStyle = inSel ? '#8b7cff' : '#4a5060';
+    const top = H / 2 - wave.max[i] * H / 2, bot = H / 2 - wave.min[i] * H / 2;
+    g.fillRect(i / n * W, top, Math.max(1, W / n), Math.max(1, bot - top));
+  }
+  g.fillStyle = '#f5a524'; g.fillRect(x(sel.a), 0, 2, H);
+  const fmt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+  $('w-info').textContent = `${fmt(sel.a)} → ${fmt(sel.b)} (${(sel.b - sel.a).toFixed(1)} s of ${fmt(wave.duration)})`;
+}
+
+document.addEventListener('click', run(async e => {
+  const t = e.target.closest('button,input[type=checkbox]'); if (!t) return;
+  const d = t.dataset;
+  if (d.tab) { tab = d.tab; document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab)); $('src-file').hidden = tab !== 'file'; $('src-link').hidden = tab !== 'link';
+    $('src-ttsm').hidden = tab !== 'ttsm'; $('src-common').hidden = tab === 'ttsm'; if (tab === 'ttsm') loadCopyList(); }
+  else if (d.play) { const v = S.voices.find(x => x.tag === d.play); if (v.preview) play(v.preview, v.tag); }
+  else if (d.open) { openTag = openTag === d.open ? null : d.open; renderVoices(); }
+  else if (d.enable) { await api('voices/' + d.enable, { enabled: t.checked }); toast(`${d.enable}: ${t.checked ? 'on' : 'off'}`); refresh(true); }
+  else if (d.reset) { const dr = drafts[openTag]; if (d.reset === 's') dr.s = { ...DEF }; else dr.fx = { ...FXDEF }; dr.dirty = true; renderVoices(); }
+  else if (d.save) {
+    const dr = drafts[d.save];
+    await api('voices/' + d.save, { ...dr.s, fx: dr.fx, name: dr.name, public: dr.public, preview_text: dr.preview_text, group: dr.group, standin: dr.standin });
+    delete drafts[d.save]; toast('Saved. A new preview is being made.'); refresh(true);
+  }
+  else if (d.preview) { await api('voices/' + d.preview + '/preview', {}); toast('Making a new preview…'); }
+  else if (d.dup) {
+    const name = prompt('Name for the copy (same clip, its own settings):', drafts[d.dup].name + ' 2'); if (!name) return;
+    const v = await api('voices/' + d.dup + '/duplicate', { name }); openTag = v.tag; toast('Made ' + v.tag + ':'); refresh(true);
+  }
+  else if (d.delete) { if (confirm(`Delete ${d.delete}? (Its files move to the voices\\_deleted folder.)`)) { await api('voices/' + d.delete, undefined, 'DELETE'); openTag = null; delete drafts[d.delete]; refresh(true); } }
+  else if (d.say) {
+    const dr = drafts[d.say], line = $('e-text').value.trim(); if (!line) throw new Error('Type a test line first');
+    t.disabled = true; $('e-out').textContent = 'generating…';
+    try {
+      const seed = $('e-seed').value;
+      const j = await api('say', { tag: d.say, text: line, ...dr.s, fx: dr.fx, ...(seed ? { seed: +seed } : {}) });
+      lastOut[d.say] = `${j.seconds} s of audio in ${j.took} s`;
+      const list = takes[d.say] = takes[d.say] || [];
+      list.unshift({ url: j.url, s: { ...dr.s }, fx: { ...dr.fx }, label: `${new Date().toLocaleTimeString()} · "${line.slice(0, 40)}" · energy ${dr.s.exaggeration} pace ${dr.s.cfg} variety ${dr.s.temperature}` });
+      list.length = Math.min(list.length, 6);
+      renderVoices(); play(j.url, 'take0');
+    } finally { t.disabled = false; }
+  }
+  else if (d.orig !== undefined) { play(`/__local/voice/${encodeURIComponent(openTag)}/ttsm/${d.orig}.wav`, 'orig' + d.orig); }
+  else if (d.mine !== undefined) {
+    const v = S.voices.find(x => x.tag === openTag), x = v.samples.find(y => y.i === +d.mine), dr = drafts[openTag];
+    t.disabled = true; t.textContent = '…';
+    try { const j = await api('say', { tag: openTag, text: x.text, ...dr.s, fx: dr.fx }); play(j.url, 'mine' + d.mine); }
+    finally { t.disabled = false; t.textContent = '▶ this voice'; }
+  }
+  else if (d.take !== undefined) { play(takes[openTag][+d.take].url, 'take' + d.take); }
+  else if (d.usetake !== undefined) { const k = takes[openTag][+d.usetake], dr = drafts[openTag]; dr.s = { ...k.s }; dr.fx = { ...k.fx }; dr.dirty = true; renderVoices(); toast('Loaded that take\'s settings (not saved yet)'); }
+  else if (d.copy) { const i = $(d.copy); if (!i.value) return; navigator.clipboard.writeText(i.value); toast('Copied'); }
+}));
+
+$('v-search').oninput = renderVoices;
+for (const id of ['v-show', 'v-group', 'v-sort']) $(id).onchange = () => { store.set(id, $(id).value); renderVoices(); };
+for (const id of ['v-show', 'v-sort']) { const val = store.get(id, null); if (val) $(id).value = val; }
+const bulk = on => run(async () => {
+  const list = shownVoices().filter(v => v.enabled !== on);
+  if (!list.length) return toast('Nothing to change');
+  if (!confirm(`Turn ${on ? 'on' : 'off'} ${list.length} voice${list.length > 1 ? 's' : ''}?`)) return;
+  for (const v of list) await api('voices/' + v.tag, { enabled: on });
+  toast(`${list.length} turned ${on ? 'on' : 'off'}`); refresh(true);
+});
+$('v-allon').onclick = bulk(true); $('v-alloff').onclick = bulk(false);
+$('f-name').oninput = () => { $('f-tag').placeholder = $('f-name').value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 32) || 'tag (auto)'; };
+$('f-add').onclick = run(async () => {
+  $('f-add').disabled = true; $('f-status').textContent = tab === 'link' ? 'downloading…' : 'adding…';
+  try {
+    let v;
+    if (tab === 'link') {
+      if (!$('f-url').value.trim()) throw new Error('Paste a link');
+      v = await api('voices/link', { url: $('f-url').value.trim(), name: $('f-name').value, tag: $('f-tag').value, start: $('f-start').value, length: $('f-length').value });
+    } else {
+      const file = $('f-file').files[0]; if (!file) throw new Error('Pick an audio or video file');
+      const f = new FormData(); f.append('file', file); f.append('name', $('f-name').value || file.name.replace(/\.[^.]+$/, ''));
+      f.append('tag', $('f-tag').value); f.append('start', $('f-start').value || '0'); f.append('length', $('f-length').value || '');
+      v = await api('voices', f);
+    }
+    toast(`Added ${v.tag}: (making its preview)`); ['f-file', 'f-url', 'f-name', 'f-tag', 'f-start', 'f-length'].forEach(id => $(id).value = '');
+    openTag = v.tag; refresh(true);
+  } finally { $('f-add').disabled = false; $('f-status').textContent = ''; }
+});
+const drop = $('drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files; if (f[0]) { document.querySelector('[data-tab=file]').click(); $('f-file').files = f; if (!$('f-name').value) { $('f-name').value = f[0].name.replace(/\.[^.]+$/, ''); $('f-name').oninput(); } } };
+
+$('conv').onclick = () => {
+  const m = /tts\.monster\/(overlay\/.+)$/i.exec($('ttsm-url').value.trim());
+  if (!m) return toast('It should look like https://tts.monster/overlay/…', true);
+  $('conv-url').value = location.origin + '/' + m[1]; $('conv-out').hidden = false;
+  api('ttsm/link', { url: $('ttsm-url').value.trim() }).catch(() => {});
+};
+$('skip-clips').onclick = () => { store.set('skipClips', true); refresh(); };
+
+const cfgSave = (section, changes, msg) => api('config', { section, changes }).then(() => { toast(msg || 'Saved'); refresh(true); });
+$('tw-client-save').onclick = run(() => cfgSave('twitch', { client_id: $('tw-client').value.trim() }));
+$('c-webhook-test').onclick = run(async () => { await cfgSave('clips', { webhook: $('c-webhook').value.trim() }, 'Webhook saved'); await api('twitch/webhook-test', {}); toast('Posted a test message in the clips channel'); });
+$('c-save').onclick = run(() => cfgSave('clips', { enabled: $('c-enabled').checked, only_local: $('c-only-local').checked,
+  lead: +$('c-lead').value, tail: +$('c-tail').value, sync: +$('c-sync').value }, 'Clip settings saved'));
+$('c-test').onclick = run(async () => { const j = await api('twitch/test', {}); toast('Clip made'); window.open(j.edit_url, '_blank'); });
+$('m-save').onclick = run(async () => {
+  const disabled = [...document.querySelectorAll('[data-bl]')].filter(c => !c.checked).map(c => c.dataset.bl);
+  const m = await api('moderation', { enabled: $('m-enabled').checked, listen_back: $('m-listen').checked, block: $('m-block').value, allow: $('m-allow').value, disabled });
+  S.moderation = m; renderBuiltin(); toast('Filter saved'); });
+$('m-try').onclick = run(async () => { const j = await api('moderation/test', { text: $('m-test').value }); $('m-out').textContent = j.blocked ? 'Would be blocked: ' + j.blocked : 'Would play.'; $('m-out').className = 'hint ' + (j.blocked ? 'bad' : 'ok'); });
+$('pg-save').onclick = run(() => cfgSave('pages', { title: $('pg-title').value, rules: $('pg-rules').value, account_id: $('pg-account').value.trim(), project: $('pg-project').value.trim(), token: $('pg-token').value.trim() }).then(() => $('pg-token').value = ''));
+$('pg-publish').onclick = run(async () => { $('pg-state').textContent = 'publishing…'; const j = await api('pages/publish', {}); toast('Published ' + j.url); refresh(true); });
+$('b-save').onclick = run(() => cfgSave('behavior', { fallback: $('b-fallback').value, max_seconds: +$('b-max').value }));
+$('pg-enabled').onchange = run(() => cfgSave('pages', { enabled: $('pg-enabled').checked },
+  $('pg-enabled').checked ? 'This PC publishes the voices page again' : 'This PC no longer publishes the voices page'));
+$('rm-enabled').onchange = run(() => cfgSave('remote', { enabled: $('rm-enabled').checked },
+  $('rm-enabled').checked ? 'This PC will post the mod link (after a restart)' : 'This PC stops posting the mod link (after a restart)'));
+$('rm-reset').onclick = run(async () => { if (!confirm('Make a new mod link? The old one stops working; the new one is posted in the mod channel.')) return; await api('remote/reset', {}); toast('New link posted'); refresh(true); });
+
+function renderTwitch() {
+  const tw = S.twitch, el = $('tw-status'), hasId = !!S.config.twitch.client_id;
+  $('tw-howto').hidden = hasId;
+  $('hook-howto').hidden = !!S.config.clips.webhook;
+  if (tw.device && tw.device.state === 'waiting') {
+    el.innerHTML = `Go to <b>${esc(tw.device.uri)}</b> (logged in as the streamer) and enter <span class="code">${esc(tw.device.user_code)}</span>`;
+  } else if (tw.connected) {
+    el.innerHTML = `<span class="ok">● ${esc(tw.login)}</span> <button class="small" id="tw-off">Disconnect</button>`;
+    $('tw-off').onclick = run(async () => { await api('twitch/disconnect', {}); refresh(true); });
+  } else {
+    el.innerHTML = `<button class="primary" id="tw-on" ${hasId ? '' : 'disabled title="paste the Client ID first"'}>Connect Twitch</button>
+      ${tw.device && tw.device.state === 'failed' ? `<span class="bad">${esc(tw.device.error)}</span>` : ''}`;
+    $('tw-on').onclick = run(async () => { const d = await api('twitch/connect', {}); window.open(d.uri, '_blank'); refresh(true); });
+  }
+}
+
+function fillForms() {
+  const c = S.config;
+  document.querySelectorAll('.localonly').forEach(el => el.hidden = S.remote_view);
+  $('tw-client').value = c.twitch.client_id;
+  $('c-webhook').value = c.clips.webhook; $('c-enabled').checked = c.clips.enabled; $('c-only-local').checked = c.clips.only_local;
+  $('c-lead').value = c.clips.lead; $('c-tail').value = c.clips.tail; $('c-sync').value = c.clips.sync;
+  $('pg-title').value = c.pages.title; $('pg-rules').value = c.pages.rules || ''; $('pg-account').value = c.pages.account_id; $('pg-project').value = c.pages.project;
+  $('h-days').value = String(c.history.days); if (!$('h-days').value) $('h-days').value = '7'; $('h-audio').checked = c.history.audio;
+  $('pg-enabled').checked = c.pages.enabled; $('rm-enabled').checked = c.remote.enabled;
+  loadHistory(false).catch(() => {});
+  $('pg-token').placeholder = c.pages.token ? 'saved (leave blank to keep)' : 'Cloudflare Pages: Edit token';
+  $('b-fallback').value = c.behavior.fallback; $('b-max').value = c.behavior.max_seconds;
+  const m = S.moderation; $('m-enabled').checked = m.enabled; $('m-listen').checked = m.listen_back !== false;
+  $('m-block').value = (m.block || []).join(', '); $('m-allow').value = (m.allow || []).join(', ');
+  renderBuiltin();
+}
+let copyList = null;
+async function loadCopyList() {
+  try { copyList = await api('ttsm/voices'); } catch (e) { $('ct-list').innerHTML = `<span class="bad">${esc(e.message)}</span>`; return; }
+  $('ct-chars').textContent = copyList.chars_per_voice; renderCopyList();
+}
+function renderCopyList() {
+  if (!copyList) return;
+  if (!copyList.linked) { $('ct-list').innerHTML = '<span class="hint">Do step 1 in Getting started first (OBS loading the converted overlay link). Then the voices show up here.</span>'; return; }
+  if (!copyList.voices.length) { $('ct-list').innerHTML = '<span class="hint">No TTS.Monster voices yet. They appear once OBS has loaded the overlay.</span>'; return; }
+  const q = $('ct-search').value.trim().toLowerCase(), onlyNew = $('ct-new').checked;
+  const checked = new Set([...document.querySelectorAll('[data-ct]:checked')].map(c => c.dataset.ct));
+  $('ct-list').innerHTML = copyList.voices.filter(v => (!q || v.name.includes(q)) && (!onlyNew || !v.copied_as)).map(v =>
+    v.usable === false ? `<label style="font-size:13px;opacity:.5" title="TTS.Monster doesn't allow this voice through the overlay link"><input type="checkbox" disabled> ${esc(v.name)}</label>`
+    : `<label style="font-size:13px"><input type="checkbox" data-ct="${esc(v.name)}" ${checked.has(v.name) ? 'checked' : ''}> ${esc(v.name)}${v.copied_as ? ' <span class="ok" title="already copied">✓</span>' : ''}</label>`).join('') || '<span class="hint">Nothing matches.</span>';
+}
+$('ct-search').oninput = renderCopyList; $('ct-new').onchange = renderCopyList;
+$('ct-go').onclick = run(async () => {
+  const names = [...document.querySelectorAll('[data-ct]:checked')].map(c => c.dataset.ct);
+  if (!names.length) throw new Error('Tick at least one voice');
+  const chars = names.length * (copyList ? copyList.chars_per_voice : 330);
+  if (!confirm(`Copy ${names.length} voice${names.length > 1 ? 's' : ''}? This uses about ${chars} characters of TTS.Monster credit.`)) return;
+  await api('ttsm/copy', { voices: names }); toast('Copying… new voices appear in the list as they finish');
+});
+function renderCopyJob() {
+  const j = S.copy_job; if (!j || j.state === 'idle') return;
+  $('ct-state').textContent = j.state === 'running' ? `Copying ${j.current}… (${j.done.length + j.failed.length}/${j.total})`
+    : `Done: ${j.done.length} copied${j.failed.length ? `, ${j.failed.length} failed (${j.failed.map(f => f.name + ': ' + f.error).join('; ')})` : ''}.`;
+  if (j.state === 'finished' && renderCopyJob.last !== JSON.stringify(j.done)) { renderCopyJob.last = JSON.stringify(j.done); if (tab === 'ttsm') loadCopyList(); }
+}
+
+// ----- history -----
+let hist = { rows: [], total: 0, offset: 0 };
+async function loadHistory(append) {
+  const q = encodeURIComponent($('h-search').value.trim()), st = $('h-state').value;
+  const off = append ? hist.rows.length : 0;
+  const j = await api(`history?q=${q}&state=${st}&offset=${off}`);
+  hist = { rows: append ? hist.rows.concat(j.rows) : j.rows, total: j.total };
+  $('h-size').textContent = `${j.total} TTS · ${(j.bytes / 1048576).toFixed(1)} MB of audio`;
+  const badge = s => ({ done: 'ok', skipped: 'hint', blocked: 'bad', failed: 'bad' }[s] || 'hint');
+  const label = s => ({ done: 'played', skipped: 'skipped', blocked: 'blocked', failed: 'failed' }[s] || s);
+  $('h-list').innerHTML = hist.rows.map(r => {
+    const when = new Date(r.at * 1000);
+    return `<div class="q"><span class="hint" style="margin:0">${when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ${when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
+      <span class="${badge(r.state)}">${label(r.state)}</span> <b>${esc(r.name || 'Someone')}</b> ${esc(r.amount || '')}
+      <span class="hint">${esc((r.voices || []).filter(v => v !== 'default').join(', '))}</span>
+      ${r.audio ? `<button class="small" data-hplay="${esc(r.audio)}">▶</button> <a class="hint" href="/__local/history/${esc(r.audio)}" download="${esc((r.name || 'tts') + '-' + r.id)}.mp3">download</a>` : ''}
+      ${r.clip ? ` <a href="${esc(r.clip)}" target="_blank" style="color:var(--accent)">clip ↗</a>` : ''}
+      <div class="msg">${esc(r.message)}</div>${r.why && r.state !== 'done' ? `<div class="msg ${badge(r.state)}">${esc(r.why)}</div>` : ''}</div>`;
+  }).join('') || `<div class="hint">${$('h-search').value || $('h-state').value ? 'Nothing matches.' : 'Nothing yet. Every TTS that plays (or gets blocked) shows up here.'}</div>`;
+  $('h-more').hidden = hist.rows.length >= hist.total;
+}
+let hTimer;
+$('h-search').oninput = () => { clearTimeout(hTimer); hTimer = setTimeout(run(() => loadHistory(false)), 250); };
+$('h-state').onchange = run(() => loadHistory(false));
+$('h-more').onclick = run(() => loadHistory(true));
+$('h-list').addEventListener('click', e => { const b = e.target.closest('[data-hplay]'); if (b) play('/__local/history/' + b.dataset.hplay, 'hist:' + b.dataset.hplay); });
+$('h-days').onchange = run(async () => { await cfgSave('history', { days: +$('h-days').value }, $('h-days').value === '0' ? 'History is kept forever' : `History older than ${$('h-days').selectedOptions[0].text} is deleted automatically`); loadHistory(false); });
+$('h-audio').onchange = run(() => cfgSave('history', { audio: $('h-audio').checked }, $('h-audio').checked ? 'Audio will be kept' : 'Only the messages will be kept from now on'));
+$('h-clear').onclick = run(async () => { if (!confirm('Delete all saved TTS history and audio? This can\'t be undone.')) return; await api('history/clear', {}); toast('History deleted'); loadHistory(false); });
+
+// ----- sound effects -----
+let stab = 'file';
+function renderSounds(force) {
+  const list = S.sounds || [], q = $('s-search').value.trim().toLowerCase();
+  const sig = JSON.stringify(list) + q;
+  if (!force && renderSounds.sig === sig) return;
+  if (document.activeElement && document.activeElement.closest('#s-list')) return;  // don't redraw under a dragging slider
+  renderSounds.sig = sig;
+  const shown = list.filter(x => !q || x.name.includes(q));
+  $('s-count').textContent = `${list.length} sound${list.length === 1 ? '' : 's'}`;
+  $('s-list').innerHTML = shown.map(x => `<div class="row" style="padding:5px 0;border-top:1px solid var(--line)">
+      <button class="play" data-splay="${esc(x.name)}" aria-label="play">${playing === 'sfx:' + x.name ? '■' : '▶'}</button>
+      <button class="small mono" data-copy-text="(${esc(x.name)})" title="copy">(${esc(x.name)})</button>
+      <span class="hint" style="margin:0">${x.seconds}s${x.replaces_ttsm ? ' · <span class="warn">replaces TTS.Monster\'s</span>' : ''}</span>
+      <span style="flex:1"></span>
+      <label class="hint" style="margin:0;display:flex;align-items:center;gap:6px">vol <input type="range" min="-24" max="12" step="1" value="${x.volume_db}" data-svol="${esc(x.name)}" style="width:110px"><output style="width:42px">${x.volume_db > 0 ? '+' : ''}${x.volume_db} dB</output></label>
+      <button class="small danger" data-sdel="${esc(x.name)}">✕</button></div>`).join('')
+    || `<div class="hint">${list.length ? 'Nothing matches.' : 'No custom sounds yet.'}</div>`;
+}
+document.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => { stab = b.dataset.stab;
+  document.querySelectorAll('[data-stab]').forEach(x => x.classList.toggle('on', x.dataset.stab === stab));
+  $('ssrc-file').hidden = stab !== 'file'; $('ssrc-link').hidden = stab !== 'link'; });
+$('s-search').oninput = () => renderSounds(true);
+$('s-add').onclick = run(async () => {
+  const name = $('s-name').value.trim().toLowerCase();
+  $('s-add').disabled = true; $('s-status').textContent = stab === 'link' ? 'downloading…' : 'adding…';
+  try {
+    let r;
+    if (stab === 'link') {
+      if (!$('s-url').value.trim()) throw new Error('Paste a link');
+      if (!name) throw new Error('Give the sound a name');
+      r = await api('sounds/link', { url: $('s-url').value.trim(), name, start: $('s-start').value, length: $('s-length').value });
+    } else {
+      const file = $('s-file').files[0]; if (!file) throw new Error('Pick an audio or video file');
+      const f = new FormData(); f.append('file', file); f.append('name', name || file.name.replace(/\.[^.]+$/, ''));
+      f.append('start', $('s-start').value || '0'); f.append('length', $('s-length').value || ''); r = await api('sounds', f);
+    }
+    toast(`Added (${r.name}), ${r.seconds}s`); ['s-file', 's-url', 's-name', 's-start', 's-length'].forEach(id => $(id).value = '');
+    await refresh(true); renderSounds(true);
+  } finally { $('s-add').disabled = false; $('s-status').textContent = ''; }
+});
+$('s-list').addEventListener('click', run(async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.splay) play(`/__local/sound/${encodeURIComponent(b.dataset.splay)}.wav`, 'sfx:' + b.dataset.splay);
+  else if (b.dataset.copyText) { navigator.clipboard.writeText(b.dataset.copyText); toast('Copied ' + b.dataset.copyText); }
+  else if (b.dataset.sdel && confirm(`Delete (${b.dataset.sdel})? (It moves to the sounds\\_deleted folder.)`)) { await api('sounds/' + b.dataset.sdel, undefined, 'DELETE'); await refresh(true); renderSounds(true); }
+}));
+$('s-list').addEventListener('input', e => { const r = e.target.closest('[data-svol]'); if (r) r.nextElementSibling.textContent = `${+r.value > 0 ? '+' : ''}${r.value} dB`; });
+$('s-list').addEventListener('change', run(async e => {
+  const r = e.target.closest('[data-svol]'); if (!r) return;
+  await api('sounds/' + r.dataset.svol, { volume_db: +r.value }); r.blur(); toast(`(${r.dataset.svol}) volume ${r.value} dB`);
+  await refresh(true); play(`/__local/sound/${encodeURIComponent(r.dataset.svol)}.wav`, 'sfx:' + r.dataset.svol);
+}));
+const sdrop = $('sdrop');
+sdrop.ondragover = e => { e.preventDefault(); sdrop.classList.add('over'); };
+sdrop.ondragleave = () => sdrop.classList.remove('over');
+sdrop.ondrop = e => { e.preventDefault(); sdrop.classList.remove('over'); const f = e.dataTransfer.files; if (f[0]) { document.querySelector('[data-stab=file]').click(); $('s-file').files = f; if (!$('s-name').value) $('s-name').value = f[0].name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9_-]/g, '_').slice(0, 24); } };
+
+let pron = null;  // working copy of the pronunciation list
+function renderPron() {
+  if (!pron) pron = { ...(S.pronunciations || {}) };
+  const q = $('pr-search').value.trim().toLowerCase();
+  const keys = Object.keys(pron).filter(k => !q || k.includes(q) || pron[k].toLowerCase().includes(q)).sort();
+  $('pr-list').innerHTML = keys.map(k => `<div class="row" style="padding:3px 0;border-top:1px solid var(--line)">
+      <span class="mono" style="width:110px;overflow:hidden;text-overflow:ellipsis">${esc(k)}</span><span class="hint" style="margin:0">→</span>
+      <input data-prk="${esc(k)}" value="${esc(pron[k])}" style="flex:1;min-width:90px;padding:4px 7px">
+      <button class="small" data-prplay="${esc(k)}">▶</button><button class="small danger" data-prdel="${esc(k)}">✕</button></div>`).join('')
+    || '<div class="hint">Nothing matches.</div>';
+  const vs = S.voices.map(v => `<option value="${esc(v.tag)}">${esc(v.name)}</option>`).join('');
+  if ($('pr-voice').dataset.sig !== vs) { const cur = $('pr-voice').value; $('pr-voice').innerHTML = vs; $('pr-voice').dataset.sig = vs; if (cur) $('pr-voice').value = cur; }
+  $('pr-state').textContent = `${Object.keys(pron).length} words`;
+}
+async function savePron(msg) {
+  const j = await api('pronunciations', { entries: pron }); pron = { ...j.entries }; S.pronunciations = j.entries; renderPron(); toast(msg || 'Saved');
+}
+async function sayPron(text) {
+  const tag = $('pr-voice').value; if (!tag) throw new Error('Add a voice first');
+  toast('generating…'); const j = await api('say', { tag, text }); play(j.url, 'pron');
+}
+$('pr-search').oninput = () => renderPron();
+$('pr-add').onclick = run(async () => {
+  const w = $('pr-word').value.trim().toLowerCase(), say = $('pr-say').value.trim();
+  if (!w || !say) throw new Error('Fill in both boxes');
+  pron[w] = say; await savePron(`Added: ${w} → ${say}`); $('pr-word').value = ''; $('pr-say').value = '';
+});
+$('pr-try').onclick = run(() => sayPron($('pr-say').value.trim() || $('pr-word').value.trim()));
+$('pr-list').addEventListener('click', run(async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.prdel) { delete pron[b.dataset.prdel]; await savePron('Removed ' + b.dataset.prdel); }
+  else if (b.dataset.prplay) await sayPron(pron[b.dataset.prplay]);
+}));
+$('pr-list').addEventListener('change', run(async e => {
+  const i = e.target.closest('[data-prk]'); if (!i) return;
+  pron[i.dataset.prk] = i.value.trim(); await savePron('Saved ' + i.dataset.prk);
+}));
+
+function renderBuiltin() {
+  const list = (S.moderation && S.moderation.builtin) || [];
+  const on = list.filter(e => e.on).length;
+  $('m-summary').textContent = `Built-in list (${on} of ${list.length} on)`;
+  $('m-builtin').innerHTML = list.map(e => `<div class="bl"><label><input type="checkbox" data-bl="${esc(e.id)}" ${e.on ? 'checked' : ''}>
+      <span>${esc(e.label)}${e.sound ? ' <span class="hint">(also catches respellings that sound the same)</span>' : ''}</span></label>
+      <div class="w">e.g. <span class="blur">${esc(e.examples.join(', '))}</span>${e.words.length ? ` · full list: <span class="blur">${esc(e.words.join(', '))}</span>` : ''}</div></div>`).join('');
+}
+
+function renderAlerts() {
+  const a = [], e = S.engine;
+  const fb = S.config.behavior.fallback === 'skip' ? 'local parts that can\'t make it are dropped' : 'local parts are read by their TTS.Monster stand-in voices';
+  if (e.status !== 'ready' && e.status !== 'loading') {
+    const why = /memory/i.test(e.status) ? 'the graphics card is full (close a game or app using it; it keeps retrying)'
+      : /cuda is not available|driver/i.test(e.status) ? 'no working NVIDIA driver was found (update the graphics driver, then restart)'
+      : /missing/i.test(e.status) ? 'model files are missing (delete runtime\\installed.ok and start again to re-run setup)'
+      : /restarting/i.test(e.status) ? 'the graphics card stopped responding, restarting'
+      : 'it couldn\'t start (details in data\\server.log)';
+    a.push(['bad', `The voice model isn't running: ${esc(why)}. Donations still play; until it's back, ${fb}.`]);
+  }
+  if (e.vram && e.status === 'ready' && e.vram[0] < 0.8) a.push(['', `The graphics card is nearly full (${e.vram[0]} GB free of ${e.vram[1]} GB). If it runs out, ${fb}.`]);
+  if (e.last_error && /memory/i.test(e.last_error)) a.push(['', 'The graphics card ran out of memory on the last voice line. Closing other GPU-heavy apps helps.']);
+  $('alerts').innerHTML = a.map(([c, t]) => `<div class="${c}">${t}</div>`).join('');
+}
+
+function renderSetup() {
+  if (S.remote_view) return;
+  const obs = S.overlays.length > 0 || store.get('overlaySeen', false);
+  if (S.overlays.length) store.set('overlaySeen', true);
+  const voices = S.voices.some(v => v.enabled);
+  const clips = (S.twitch.connected && S.config.clips.enabled) || store.get('skipClips', false);
+  $('st-obs').classList.toggle('done', obs); $('st-voices').classList.toggle('done', voices); $('st-clips').classList.toggle('done', clips);
+  $('setup').hidden = obs && voices && clips;
+}
+
+function renderLive() {
+  const l = S.live, rows = [...l.playing.map(i => ['▶ playing', i]), ...l.next.map(i => [i.state, i]), ...l.waiting.map(i => ['queued', i]), ...l.recent.slice(0, 12).map(i => [i.state, i])];
+  $('live').innerHTML = rows.length ? rows.map(([st, i]) => `<div class="q"><span class="${st.includes('playing') ? 'ok' : (st === 'failed' || st === 'blocked') ? 'bad' : 'hint'}">${esc(st)}</span>
+    <b>${esc(i.name || 'Someone')}</b> ${esc(i.amount || '')} <span class="hint">${esc((i.voices || []).join(', '))}</span>
+    <div class="msg">${esc(i.message)}</div>${i.why && st !== 'skipped' ? `<div class="msg ${st === 'done' ? 'warn' : 'bad'}">${esc(i.why)}</div>` : ''}
+    ${i.clip ? `<a href="${esc(i.clip)}" target="_blank" style="color:var(--accent)">clip ↗</a>` : i.clip_state ? `<span class="hint">clip: ${esc(i.clip_state)}</span>` : ''}</div>`).join('')
+    : '<div class="hint">Nothing yet. Donations show up here once the OBS overlay is connected.</div>';
+}
+
+async function refresh(force) {
+  try { S = await api('state'); } catch { $('s-engine').textContent = 'offline (is the black window open?)'; $('s-engine').className = 'bad'; return; }
+  const e = S.engine;
+  $('s-engine').textContent = e.status === 'ready' ? `ready (${e.device.replace('NVIDIA GeForce ', '')})` : e.status === 'loading' ? 'loading…' : 'not running';
+  $('s-engine').className = e.status === 'ready' ? 'ok' : e.status === 'loading' ? 'warn' : 'bad';
+  $('s-overlay').textContent = S.overlays.length ? 'connected' : 'not connected';
+  $('s-overlay').className = S.overlays.length ? 'ok' : 'warn';
+  $('s-gpu').textContent = S.gpu.busy ? `${S.gpu.busy}${S.gpu.pending ? ` +${S.gpu.pending}` : ''}` : 'idle';
+  $('p-gpu').title = (e.vram ? `${e.vram[0]} GB of ${e.vram[1]} GB graphics memory free. ` : '') + `A typical line takes about ${e.sec_per_line} s.`;
+  $('p-page').hidden = !S.pages.url; $('s-page').href = S.pages.url || '#';
+  $('pg-url').value = S.pages.url || '';
+  $('pg-state').textContent = S.pages.error ? 'last publish failed: ' + S.pages.error : S.pages.state; $('pg-state').className = 'hint' + (S.pages.error ? ' bad' : '');
+  $('rm-link').value = S.remote.mod_link || '';
+  $('about').textContent = `Version ${S.version}. Model: original English Chatterbox (June 2025), the same family TTS.Monster's English v3 uses.`;
+  if (!formsFilled) { fillForms(); formsFilled = true; }
+  const sig = JSON.stringify(S.voices);
+  if (force || (openTag === null && sig !== refresh.sig)) { refresh.sig = sig; renderVoices(); }
+  else if (sig !== refresh.sig) {  // editor open: update buttons in place instead of redrawing (keeps typing/drag intact)
+    refresh.sig = sig;
+    for (const v of S.voices) {
+      const b = document.querySelector(`[data-play="${CSS.escape(v.tag)}"]`); if (b) { b.disabled = !v.preview; b.title = v.preview ? '' : 'preview is being made'; }
+      const c = document.querySelector(`[data-enable="${CSS.escape(v.tag)}"]`); if (c && document.activeElement !== c) c.checked = v.enabled;
+    }
+  }
+  renderTwitch(); renderLive(); renderAlerts(); renderSetup(); renderCopyJob(); renderSounds();
+  const doneCount = (S.live.recent || []).length + ':' + ((S.live.recent || [])[0] || {}).id;
+  if (refresh.done !== undefined && refresh.done !== doneCount && hist.rows.length <= 50) setTimeout(() => loadHistory(false).catch(() => {}), 2500);
+  refresh.done = doneCount;
+  if (!(document.activeElement && document.activeElement.closest('#pr-list'))) renderPron();
+  $('c-log').innerHTML = S.clips_log.map(l => `<div class="${l.level === 'error' ? 'bad' : ''}">${new Date(l.at * 1000).toLocaleTimeString()} · ${esc(l.msg)}</div>`).join('');
+}
+refresh(); setInterval(refresh, 2500);
+</script>
+</body>
+</html>

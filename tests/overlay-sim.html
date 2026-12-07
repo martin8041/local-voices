@@ -1,0 +1,79 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Local Voices overlay self-test</title>
+<script>
+// Fake TTS.Monster endpoints, installed BEFORE the hook so the hook wraps them like it wraps the real
+// ones. No real TTS.Monster request is made. A fake Streamlabs socket delivers the events.
+window.__calls = [];
+const realFetch = window.fetch.bind(window);
+window.fetch = async (input, options) => {
+  const url = String(typeof input === 'string' ? input : input.url).replace(/\/+$/, '');
+  if (url === 'https://wutface.tts.monster')
+    return new Response(JSON.stringify({ status: 200, message: { voices: ['gordon', 'dagoth', 'brian'], bannedWords: [], volume: 50,
+      thresholds: { bits: { enabled: true, minAi: 100, minDefault: 1 }, tips: { enabled: true, minAi: 3, minDefault: 1 },
+                    resub: { enabled: true, minAi: 0, minDefault: 0 }, channelPoints: { enabled: false, auth: 'SECRETTOKEN:abc', rewardId: 'r1' } },
+      providerToken: 'SECRETPROVIDER' } }), { headers: { 'Content-Type': 'application/json' } });
+  if (url === 'https://us-central1-tts-monster.cloudfunctions.net/generateTTS') {
+    const body = JSON.parse(options.body);
+    window.__calls.push({ message: body.data.message, header: options.headers['X-Test-Header'] });
+    await new Promise(r => setTimeout(r, 300));
+    return new Response(JSON.stringify({ result: { link: location.origin + '/__local/selftest/ttsm.wav?m=' + encodeURIComponent(body.data.message) } }), { headers: { 'Content-Type': 'application/json' } });
+  }
+  return realFetch(input, options);
+};
+// Fake socket.io connection to Streamlabs (the hook only listens to sockets whose URL says streamlabs).
+class FakeWS extends EventTarget { constructor(url) { super(); this.url = url; window.__ws = this; } send() {} close() {} }
+window.WebSocket = FakeWS;
+</script>
+<script src="/__local/hook.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+</head><body><pre id="out">running...</pre>
+<script>
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ws = new WebSocket('wss://sockets.streamlabs.com/socket.io/?token=x&EIO=4&transport=websocket');
+function streamlabs(type, name, amount, message) {
+  ws.dispatchEvent(new MessageEvent('message', { data: '42' + JSON.stringify(['event', { type, for: 'streamlabs', message: [{ name, formatted_amount: amount, message }] }]) }));
+}
+// Same flow as TTS.Monster's overlay: queue (one at a time) -> generateTTS -> Howler html5 playback.
+async function overlayItem(message, name, { skipAfter } = {}) {
+  const r = await fetch('https://us-central1-tts-monster.cloudfunctions.net/generateTTS', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Test-Header': 'kept' },
+    body: JSON.stringify({ data: { userId: 'u', key: 'k', message, ai: true,
+      details: { provider: 'streamlabs', test: false, event: 'donation', raw: JSON.stringify({ name, formatted_amount: '$5.00', message }) } } }),
+  });
+  const link = (await r.json()).result.link;
+  const t0 = performance.now();
+  await new Promise(done => {
+    const h = new Howl({ src: [link], html5: true, autoplay: true, format: ['wav'],
+      onplay: () => { if (skipAfter) setTimeout(() => { h.stop(); h.unload(); done(); }, skipAfter); },
+      onend: () => { h.unload(); done(); }, onloaderror: (id, e) => { console.error(e); done(); } });
+  });
+  return { link, ms: Math.round(performance.now() - t0) };
+}
+(async () => {
+  const out = {};
+  try {
+    await fetch('https://wutface.tts.monster', { method: 'POST', body: '{}' });
+    await sleep(500);
+    // three donations arrive at once; the overlay works through them one at a time
+    streamlabs('donation', 'alice', '$5.00', 'gordon: you absolute fool gassy: no, you are the fool! (fart)');
+    streamlabs('donation', 'bob', '$3.00', 'guptill: one local voice only');
+    streamlabs('donation', 'carol', '$1.00', 'brian: nothing local here');
+    await sleep(300);
+    out.a = await overlayItem('gordon: you absolute fool gassy: no, you are the fool! (fart)', 'alice');
+    out.calls_a = window.__calls.map(c => c.message);
+    out.headers_kept = window.__calls.every(c => c.header === 'kept');
+    out.b = await overlayItem('guptill: one local voice only', 'bob');
+    out.c = await overlayItem('brian: nothing local here', 'carol', { skipAfter: 600 });
+    // a slur dodge in a local part: the whole TTS must be dropped (no TTS.Monster call, no audio)
+    window.__calls = [];
+    const r = await fetch('https://us-central1-tts-monster.cloudfunctions.net/generateTTS', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: { userId: 'u', key: 'k', message: 'gordon: hi gassy: k n e e g a h', ai: true,
+        details: { provider: 'streamlabs', event: 'donation', raw: '{"name":"troll"}' } } }) });
+    out.blocked = { result: (await r.json()).result, ttsm_calls: window.__calls.length };
+  } catch (e) { out.error = String(e && e.stack || e); }
+  await sleep(1500);
+  window.__result = out;
+  document.getElementById('out').textContent = JSON.stringify(out, null, 2);
+})();
+</script></body></html>
