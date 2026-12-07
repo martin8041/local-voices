@@ -2,7 +2,7 @@
 
 Extra text-to-speech voices for Twitch donations that run on your own GPU and play inside your normal **TTS.Monster** overlay. Viewers use them like any TTS.Monster voice (`narrator: hello chat`) in a Bits cheer, a resub message or a Streamlabs tip, and one message can mix TTS.Monster voices, local voices and sound effects.
 
-[![Support on Ko-fi](https://img.shields.io/badge/Support%20on-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/KOFI_NAME)
+[![Support on Ko-fi](https://img.shields.io/badge/Support%20on-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/martin8041)
 
 ![Local Voices dashboard](docs/img/dashboard.png)
 
@@ -55,7 +55,7 @@ Set `LV_SELFTEST=1` to serve `/__local/selftest`, which runs the real overlay ho
 
 ## Support the project
 
-If Local Voices made your stream better, you can [buy me a coffee on Ko-fi](https://ko-fi.com/KOFI_NAME).
+If Local Voices made your stream better, you can [buy me a coffee on Ko-fi](https://ko-fi.com/martin8041).
 
 ## Licence
 
