@@ -32,7 +32,7 @@ Extra text-to-speech voices for Twitch donations that run on your own GPU and pl
 
 ## Install
 
-1. Download this repository (Code > Download ZIP) and unzip it somewhere with 7 GB free.
+1. Download **`LocalVoices-x.y.z.zip`** from the [latest release](https://github.com/martin8041/local-voices/releases/latest) and unzip it somewhere with 7 GB free.
 2. Double-click **`START.bat`**. The first run downloads Python, PyTorch, the model weights and `cloudflared` into the folder (about 6 GB, 10-20 minutes) and checks they work.
 3. The dashboard opens at `http://127.0.0.1:7861/__local/`. Its "Getting started" box converts your OBS overlay URL and walks you through the rest.
 
