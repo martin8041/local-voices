@@ -1,0 +1,79 @@
+name: Bug report
+description: Something in Local Voices doesn't work
+labels:
+- bug
+body:
+- type: markdown
+  attributes:
+    value: 'Thanks for reporting! `data\server.log` can contain links to your dashboard and webhooks: check what you paste.'
+- type: dropdown
+  id: area
+  attributes:
+    label: Which part?
+    options:
+    - Voice generation
+    - OBS overlay / TTS.Monster
+    - Adding or tuning voices
+    - Word filter
+    - Auto-clips
+    - Voices page
+    - Setup / install
+    - Updates
+    - Other
+  validations:
+    required: true
+- type: input
+  id: version
+  attributes:
+    label: Local Voices version
+    description: In app/VERSION or the dashboard.
+    placeholder: 1.0.5
+  validations:
+    required: true
+- type: input
+  id: gpu
+  attributes:
+    label: GPU and NVIDIA driver version
+    placeholder: RTX 3070, driver 576.02
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: Steps to reproduce
+    description: What did you do, step by step?
+    placeholder: '1. ...
+
+      2. ...
+
+      3. ...'
+  validations:
+    required: true
+- type: textarea
+  id: expected
+  attributes:
+    label: What did you expect?
+  validations:
+    required: false
+- type: textarea
+  id: actual
+  attributes:
+    label: What happened instead?
+    description: Include any error message word for word.
+  validations:
+    required: true
+- type: textarea
+  id: log
+  attributes:
+    label: server.log
+    description: Paste the end of data\server.log (remove tokens and webhook links first).
+    render: text
+  validations:
+    required: false
+- type: textarea
+  id: extra
+  attributes:
+    label: Anything else?
+    description: Screenshots, files or links.
+  validations:
+    required: false
