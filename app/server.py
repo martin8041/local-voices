@@ -102,6 +102,43 @@ pages.engine_ok = engine.healthy
 overlays: dict[str, dict] = {}
 
 
+ISSUES_URL = "https://github.com/martin8041/local-voices/issues/new"
+_SECRET_PATTERNS = [
+    (re.compile(r"https?://\S+"), "<link>"),                                    # tunnel, dashboard, webhook, pages links
+    (re.compile(r"(?i)\b(key|k|token|secret|password|apikey|api_key|code)\s*[=:]\s*\S+"), r"\1=<hidden>"),
+    (re.compile(r"\b[A-Za-z0-9_\-]{32,}\b"), "<hidden>"),                        # long ids and tokens
+]
+
+
+def scrub(text: str) -> str:
+    for rx, rep in _SECRET_PATTERNS:
+        text = rx.sub(rep, text)
+    return text
+
+
+def gpu_summary() -> str:
+    try:
+        import subprocess
+        line = subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"],
+                              capture_output=True, text=True, timeout=5,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip().splitlines()[0]
+        name, driver = [x.strip() for x in line.rsplit(",", 1)]
+        return f"{name}, driver {driver}"
+    except Exception:
+        return getattr(engine, "device_name", "") or ""
+
+
+def issue_url() -> str:
+    tail = ""
+    try:
+        lines = (ROOT / "data" / "server.log").read_text(encoding="utf-8", errors="replace").splitlines()
+        tail = scrub("\n".join(lines[-60:]))[-4000:]
+    except OSError:
+        pass
+    q = {"template": "bug_report.yml", "version": VERSION, "gpu": gpu_summary(), "log": tail}
+    return ISSUES_URL + "?" + urllib.parse.urlencode({k: v for k, v in q.items() if v})
+
+
 def cookie_value() -> str:
     return hmac.new(config["remote"]["key"].encode(), b"local-voices-dashboard", hashlib.sha256).hexdigest()
 
@@ -485,6 +522,14 @@ def create_app() -> FastAPI:
     @app.get("/__local/ping")
     def ping():
         return PlainTextResponse("ok")
+
+    @app.get("/__local/report")
+    def report(request: Request):
+        """Opens a pre-filled GitHub bug report: version, GPU + driver and the end of server.log, with links,
+        keys and webhooks blanked out. Local only (the log can show tunnel and dashboard addresses)."""
+        if request.headers.get("host") not in LOCAL_HOSTS or "cf-connecting-ip" in request.headers:
+            return PlainTextResponse("Open this from the PC that runs Local Voices.", status_code=403)
+        return RedirectResponse(issue_url(), 302)
 
     @app.get("/__local/api/state")
     def state(request: Request):
